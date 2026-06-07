@@ -1,6 +1,7 @@
 // src/App.tsx
 
 import { useState, useCallback } from "react";
+import { Analytics } from "@vercel/analytics/react";
 import { SetupTab } from "./components/SetupTab";
 import { StrategyTab } from "./components/StrategyTab";
 import { DmTab } from "./components/DmTab";
@@ -81,42 +82,45 @@ Return ONLY valid JSON, no markdown, no backticks:
   }, [selectedPlatforms, selectedNiches, customNiche, locations]);
 
   return (
-    <div style={s.wrap}>
-      <div style={{ textAlign: "center", marginBottom: 40 }}>
-        <h1 style={{ fontSize: 32, fontWeight: 800, color: "#0f172a", marginBottom: 8, letterSpacing: "-0.04em" }}>Prospecting Suite</h1>
-        <p style={{ color: "#64748b", fontSize: 16 }}>Find high-quality leads and generate winning outreach strategies.</p>
+    <>
+      <div style={s.wrap}>
+        <div style={{ textAlign: "center", marginBottom: 40 }}>
+          <h1 style={{ fontSize: 32, fontWeight: 800, color: "#0f172a", marginBottom: 8, letterSpacing: "-0.04em" }}>Prospecting Suite</h1>
+          <p style={{ color: "#64748b", fontSize: 16 }}>Find high-quality leads and generate winning outreach strategies.</p>
+        </div>
+
+        <div style={s.tabs}>
+          {(Object.keys(TAB_LABELS) as TabId[]).map((t) => (
+            <button key={t} style={s.tab(tab === t)} onClick={() => setTab(t)}>
+              {TAB_LABELS[t]}
+            </button>
+          ))}
+        </div>
+
+        {tab === "setup" && (
+          <SetupTab
+            selectedPlatforms={selectedPlatforms}
+            togglePlatform={togglePlatform}
+            selectedNiches={selectedNiches}
+            toggleNiche={toggleNiche}
+            customNiche={customNiche}
+            setCustomNiche={setCustomNiche}
+            locations={locations}
+            addLocation={addLocation}
+            removeLocation={removeLocation}
+            onGenerate={generateStrategy}
+          />
+        )}
+
+        {tab === "strategy" && (
+          <StrategyTab loading={strategyLoading} content={strategyContent} />
+        )}
+
+        {tab === "dm" && <DmTab />}
+
+        {tab === "qualify" && <QualifyTab />}
       </div>
-
-      <div style={s.tabs}>
-        {(Object.keys(TAB_LABELS) as TabId[]).map((t) => (
-          <button key={t} style={s.tab(tab === t)} onClick={() => setTab(t)}>
-            {TAB_LABELS[t]}
-          </button>
-        ))}
-      </div>
-
-      {tab === "setup" && (
-        <SetupTab
-          selectedPlatforms={selectedPlatforms}
-          togglePlatform={togglePlatform}
-          selectedNiches={selectedNiches}
-          toggleNiche={toggleNiche}
-          customNiche={customNiche}
-          setCustomNiche={setCustomNiche}
-          locations={locations}
-          addLocation={addLocation}
-          removeLocation={removeLocation}
-          onGenerate={generateStrategy}
-        />
-      )}
-
-      {tab === "strategy" && (
-        <StrategyTab loading={strategyLoading} content={strategyContent} />
-      )}
-
-      {tab === "dm" && <DmTab />}
-
-      {tab === "qualify" && <QualifyTab />}
-    </div>
+      <Analytics />
+    </>
   );
 }
